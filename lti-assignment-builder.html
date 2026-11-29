@@ -455,6 +455,50 @@
     const supplementalAssignmentCourses = [
 
       {
+        "key": "mechanical-ventilation",
+        "label": "Mechanical Ventilation",
+        "folder": "ventilators",
+        "lessons": [
+          {
+            "id": "mv_2_1",
+            "displayTitle": "Mechanical Ventilation 2.1 · Assessing the Mechanically Ventilated Patient and Optimizing Ventilation",
+            "title": "Assessing the Mechanically Ventilated Patient and Optimizing Ventilation",
+            "description": "Assess the ventilated patient, calculate respiratory mechanics and ventilation requirements, select safe adjustments, and reassess the response.",
+            "url": "/ventilators/lessons/MV_2_1_Assessment_and_Ventilation.html",
+            "time": "Interactive Lesson",
+            "level": "Unit 2"
+          },
+          {
+            "id": "mv_2_2",
+            "displayTitle": "Mechanical Ventilation 2.2 · Read the Breath: Waveforms and Asynchrony",
+            "title": "Read the Breath: Waveforms and Asynchrony",
+            "description": "Interpret ventilator scalars and loops, recognize abnormal mechanics and patient–ventilator asynchrony, and select targeted adjustments.",
+            "url": "/ventilators/lessons/MV_2_2_Read_the_Breath.html",
+            "time": "Interactive Lesson",
+            "level": "Unit 2"
+          },
+          {
+            "id": "mv_2_3",
+            "displayTitle": "Mechanical Ventilation 2.3 · Optimizing Oxygenation and Hemodynamics",
+            "title": "Optimizing Oxygenation and Hemodynamics",
+            "description": "Interpret oxygenation and oxygen delivery, optimize FiO₂ and PEEP within protective limits, and evaluate hemodynamic tolerance.",
+            "url": "/ventilators/lessons/MV_2_3_Optimizing_Oxygenation_and_Hemodynamics.html",
+            "time": "Interactive Lesson",
+            "level": "Unit 2"
+          },
+          {
+            "id": "mv_2_4",
+            "displayTitle": "Mechanical Ventilation 2.4 · Troubleshooting the Patient–Ventilator System",
+            "title": "Troubleshooting the Patient–Ventilator System",
+            "description": "Integrate alarms, waveforms, airway and circuit findings, monitoring accuracy, and clinical reassessment to troubleshoot ventilatory support.",
+            "url": "/ventilators/lessons/MV_2_4_Troubleshooting.html",
+            "time": "Interactive Lesson",
+            "level": "Unit 2"
+          }
+        ]
+      },
+
+      {
         key:"neonatal-pediatric-scenarios",
         label:"Neonatal & Pediatric Clinical Scenarios",
         folder:"Neonatal_Pediatric",
@@ -728,8 +772,11 @@
           const existingCourse =
             merged.find(
               course =>
-                course.key ===
-                supplementalCourse.key
+                (course.key === supplementalCourse.key) ||
+                (supplementalCourse.key === "mechanical-ventilation" &&
+                  [course.key, course.folder, course.slug].some(value =>
+                    ["mechanical-ventilation", "mechanical_ventilation", "ventilation", "ventilators"].includes(String(value || "").toLowerCase())
+                  ))
             );
 
 
@@ -755,7 +802,13 @@
           supplementalCourse.lessons.forEach(
             lesson => {
 
-              if (!existingLessonIds.has(lesson.id)) {
+              if (!existingLessonIds.has(lesson.id) &&
+                    !(supplementalCourse.key === "mechanical-ventilation" &&
+                      existingCourse.lessons.some(existing => {
+                        const url = lessonUrlValue(existing);
+                        try { return new URL(url, window.location.origin).pathname === lesson.url; }
+                        catch { return false; }
+                      }))) {
                 existingCourse.lessons.push(lesson);
               }
 
