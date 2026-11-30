@@ -303,4 +303,74 @@ function render(){ $('tabs').innerHTML=courseSections.map(s=>`<button class="cou
 async function preview(l){const token=++generation;$('lessonPreview').hidden=false;$('lessonTitle').textContent=l.title;$('lessonNote').textContent='Loading static preview…';$('activityList').textContent='';$('lessonFrame').srcdoc='';$('lessonPreview').scrollIntoView({behavior:'smooth'});try{const url=new URL(href(l),location.origin);if(url.origin!==location.origin)throw Error('External lessons are not supported');const r=await fetch(url,{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const doc=new DOMParser().parseFromString(await r.text(),'text/html');if(token!==generation)return;const recorded=new Map(activities.filter(a=>a.lesson_id===l.id).map(a=>[a.activity_id,a]));const els=[...doc.querySelectorAll('[data-activity-id]')];const seen=new Set();let entries=[];for(const el of els){const id=el.dataset.activityId;if(seen.has(id))continue;seen.add(id);const row=recorded.get(id);const label=row?.completed?'Recorded complete':row?'Recorded in progress':'No activity record';entries.push(`<tr><td>${esc(el.dataset.activityName||el.querySelector('h2,h3,h4')?.textContent||id)}</td><td>${esc(label)}</td></tr>`);const mark=doc.createElement('p');mark.textContent='ADMIN PREVIEW · '+label;mark.setAttribute('style','background:#FFF4DF;color:#0B1F33;padding:10px;font-weight:bold');el.prepend(mark);} $('activityList').innerHTML='<details open><summary>Recorded interactions</summary><table style="width:100%;text-align:left"><thead><tr><th>Activity</th><th>Database status</th></tr></thead><tbody>'+entries.join('')+'</tbody></table></details>';doc.querySelectorAll('script,iframe,object,embed,link,meta,base,form,video,audio,source').forEach(e=>e.remove());doc.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes])if(/^on/i.test(a.name)||['srcset','srcdoc','action','formaction','href','xlink:href','ping','autofocus'].includes(a.name.toLowerCase()))e.removeAttribute(a.name);if(e.hasAttribute('src')){try{const image=new URL(e.getAttribute('src'),url);if(e.tagName==='IMG'&&image.origin===location.origin)e.setAttribute('src',image.href);else e.removeAttribute('src');}catch{e.removeAttribute('src');}}if(e.matches('button,input,select,textarea'))e.disabled=true;});doc.querySelectorAll('.lesson-hidden').forEach(e=>e.classList.remove('lesson-hidden'));const csp=doc.createElement('meta');csp.httpEquiv='Content-Security-Policy';csp.content="default-src 'none'; img-src "+location.origin+" data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";doc.head.prepend(csp);$('lessonFrame').srcdoc='<!DOCTYPE html>'+doc.documentElement.outerHTML;$('lessonNote').textContent=`Saved dashboard progress: ${item(l).percent||0}%. All sections displayed for inspection, not a reproduction of browser locking. Individual answers and local browser state are unavailable. Missing records do not prove an activity was skipped.`;}catch(e){if(token===generation)$('lessonNote').textContent='Preview unavailable: '+e.message;}}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-group]');if(b){activeCourseGroup=b.dataset.group;render();}});$('search').addEventListener('input',render);$('filter').addEventListener('change',render);$('cards').addEventListener('click',e=>{const b=e.target.closest('[data-lesson]');if(b&&!b.disabled){const l=lessons.find(x=>x.id===b.dataset.lesson);if(l)preview(l);}});$('closePreview').onclick=()=>{generation++;$('lessonFrame').srcdoc='';$('lessonPreview').hidden=true;};
 try{if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(target||''))throw Error('Invalid student ID');const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user)throw Error('Sign in as administrator');const {data:admin,error:adminError}=await supabase.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();if(adminError||!admin)throw Error('Administrator authorization required');const {data:profile,error:profileError}=await supabase.from('profiles').select('id,full_name,email,role,access_level').eq('id',target).single();if(profileError||!profile)throw Error('Student profile unavailable');const [p,a,b]=await Promise.all([rows('progress','lesson_id,percent,completed'),rows('lesson_progress','lesson_id,percent_complete,completed'),rows('activity_progress','lesson_id,activity_id,activity_name,completed')]);progress=new Map(p.map(x=>[x.lesson_id,x]));analytics=new Map(a.map(x=>[x.lesson_id,x]));activities=b;$('identity').textContent='Viewing as '+(profile.full_name||profile.email||target)+' — read-only';$('access').textContent='Profile access level: '+(profile.access_level||'not recorded')+' · Role: '+(profile.role||'not recorded');const tracked=lessons.filter(l=>!l.isResourceHub);$('stats').innerHTML=`<div class="stat-card"><strong>${tracked.filter(l=>status(l)==='completed').length}</strong><span>Lessons completed</span></div><div class="stat-card"><strong>${tracked.filter(l=>status(l)==='in-progress').length}</strong><span>In progress</span></div><div class="stat-card"><strong>${p.length}</strong><span>Dashboard progress records</span></div>`;$('status').textContent=p.length===0&&a.length>0?'Warning: dashboard progress is empty but analytics exists. Check administrator SELECT permissions on progress.':'Read-only preview loaded. Access is subject to Supabase RLS.';$('content').hidden=false;render();}catch(e){$('status').textContent='Unable to open student preview: '+e.message;$('identity').textContent='Student preview unavailable';}
-</script></body></html>
+</script>
+  <script>
+  /* ── 508 Accessibility: keyboard navigation for hotspot activities ── */
+  (function () {
+    function initA11yHotspots() {
+      document.querySelectorAll('.hotspot-demo').forEach(function (demo) {
+        var buttons = Array.from(demo.querySelectorAll('.hotspot-btn'));
+        var panel   = demo.querySelector('.hotspot-panel');
+
+        /* aria-live region so screen readers hear the hotspot content */
+        var live = demo.querySelector('[data-a11y-live]');
+        if (!live) {
+          live = document.createElement('div');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-a11y-live', '1');
+          live.className = 'sr-only';
+          demo.appendChild(live);
+        }
+
+        buttons.forEach(function (btn, idx) {
+          /* Arrow-key, Home, End navigation within the hotspot group */
+          btn.addEventListener('keydown', function (e) {
+            var target;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              target = buttons[(idx + 1) % buttons.length];
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              target = buttons[(idx - 1 + buttons.length) % buttons.length];
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              target = buttons[0];
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              target = buttons[buttons.length - 1];
+            }
+            if (target) target.focus();
+          });
+
+          /* On activation, push content to aria-live region */
+          btn.addEventListener('click', function () {
+            var title = btn.dataset.title || '';
+            var text  = btn.dataset.text  || '';
+            live.textContent = title + '. ' + text;
+            if (panel) panel.setAttribute('aria-label', title + ': ' + text);
+          });
+        });
+
+        /* When focus enters the hotspot container, route to first unvisited button */
+        var container = demo.querySelector('.hotspot-lung');
+        if (container && buttons.length > 0) {
+          container.addEventListener('focus', function () {
+            var first = buttons.find(function (b) {
+              return !b.classList.contains('visited');
+            }) || buttons[0];
+            first.focus();
+          }, true);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initA11yHotspots);
+    } else {
+      initA11yHotspots();
+    }
+  })();
+  </script>
+
+</body></html>
