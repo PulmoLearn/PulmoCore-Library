@@ -1315,6 +1315,18 @@
         );
 
 
+      // Pharmacology uses PHARM_<unit>_<lesson> files in /pharmacology/competencies/.
+      // Prefer catalog metadata; derive the same path only for canonical lesson numbers.
+      if (course?.key === "pharmacology" || folder === "pharmacology") {
+        if (lesson?.competencyGuideUrl) return lesson.competencyGuideUrl;
+        const number = String(lesson?.number || "").replace(".", "_");
+        const canonical = /^[1-3]_[1-4]$/.test(number)
+          ? number : lessonNumberForGuide(lesson);
+        return /^[1-3]_[1-4]$/.test(canonical)
+          ? `/pharmacology/competencies/PHARM_${canonical}_Competency_Guide.html`
+          : "";
+      }
+
       // Law & Ethics uses whole lesson numbers, with a legacy 1.1 guide filename.
       // Prefer the explicit catalog URL so deployed names stay authoritative.
       if (course?.key === "law-ethics" || folder === "Law_ethics") {
@@ -1491,6 +1503,46 @@
           html,
           "text/html"
         );
+
+      // Pharmacology print worksheets are script-free and omit the practice answers.
+      // Preserve a route back to the interactive study guide, where self-checks work.
+      if (guideUrl && /\/pharmacology\/competencies\//.test(guideUrl)) {
+        const guideBase = new URL(guideUrl, new URL(lessonUrlValue(lesson), window.location.origin));
+        const interactiveUrl = lesson?.competencyGuideUrl ||
+          guideUrl.replace(/_Competency_Guide_Print\.html$/, "_Competency_Guide.html");
+        const links = doc.createElement("p");
+        links.setAttribute("style", "margin:12px 0;padding:12px;background:#F4FAFC;border:1px solid #D7E6EF;border-left:4px solid #0F6B70;");
+        const interactiveLink = doc.createElement("a");
+        interactiveLink.href = new URL(interactiveUrl, guideBase).href;
+        interactiveLink.textContent = "Open interactive competency guide and check your work";
+        interactiveLink.style.color = "#0F6B70";
+        const printLink = doc.createElement("a");
+        printLink.href = new URL(lesson?.competencyGuidePrintUrl || guideUrl, guideBase).href;
+        printLink.textContent = "Open printable worksheet";
+        printLink.style.color = "#0F6B70";
+        links.append(interactiveLink, doc.createElement("br"), printLink);
+        const header = doc.querySelector("header");
+        if (header) header.after(links);
+        else (doc.querySelector("main") || doc.body).prepend(links);
+        // Canvas receives body HTML only: retain useful styling as inline attributes.
+        const styles = {
+          "main": "max-width:900px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#0B1F33;line-height:1.6;",
+          "header": "background:#0B1F33;color:#fff;padding:22px;border-radius:12px;margin-bottom:16px;",
+          "header p": "color:#E8F3F6;",
+          "header h1": "color:#fff;margin:6px 0;",
+          ".panel": "border:1px solid #D7E6EF;border-radius:10px;padding:16px;margin:18px 0;",
+          ".panel h2": "color:#0B1F33;border-left:4px solid #0F6B70;padding-left:10px;",
+          ".skill": "background:#F4FAFC;border:1px solid #D7E6EF;border-radius:8px;padding:12px;margin:12px 0;",
+          ".skill h3": "color:#0B1F33;margin-top:0;",
+          ".label": "font-weight:bold;color:#0F6B70;",
+          ".practice": "background:#fff;border-left:4px solid #0F6B70;padding:8px 12px;",
+          ".work": "border-bottom:1px solid #9AB4C2;min-height:24px;margin:12px 0;"
+        };
+        Object.entries(styles).forEach(([selector, style]) =>
+          doc.querySelectorAll(selector).forEach(el => el.style.cssText += ";" + style)
+        );
+        doc.querySelectorAll("script").forEach(el => el.remove());
+      }
 
       // Preserve internal anchor links; make only the Law & Ethics print link absolute
       // before copying the guide into the Canvas HTML editor.
@@ -2328,12 +2380,20 @@
         );
 
 
+      // Use the static student worksheet for Canvas, rather than copying interactive
+      // checkbox scripts and collapsible answer keys into the LMS editor.
+      const isPharmacology =
+        course?.key === "pharmacology" || courseFolderForGuide(course, lesson) === "pharmacology";
+      const canvasGuideUrl = isPharmacology && guideUrl
+        ? (lesson?.competencyGuidePrintUrl || guideUrl.replace(/_Competency_Guide\.html$/, "_Competency_Guide_Print.html"))
+        : guideUrl;
+
       guidePanel.hidden =
         !guideUrl;
 
 
       copyGuideBtn.dataset.guideUrl =
-        guideUrl;
+        canvasGuideUrl;
 
 
       copyGuideBtn.textContent =
@@ -2342,7 +2402,7 @@
 
       copyGuideBtn.title =
         guideUrl
-          ? `Copies: ${guideUrl}`
+          ? `Copies: ${canvasGuideUrl}`
           : "";
 
 
@@ -2515,7 +2575,9 @@
 
 
           guideStatus.textContent =
-            "Competency guide copied with the standardized Competency Guide header, accessible table captions/headers/scopes, and contrast fixes.";
+            /\/pharmacology\/competencies\//.test(guideUrl)
+              ? "Pharmacology worksheet copied with links to the interactive and printable guides."
+              : "Competency guide copied with the standardized Competency Guide header, accessible table captions/headers/scopes, and contrast fixes.";
 
 
           window.setTimeout(
