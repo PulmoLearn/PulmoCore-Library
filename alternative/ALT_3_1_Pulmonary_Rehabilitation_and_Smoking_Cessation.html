@@ -63,4 +63,74 @@ stages.forEach((s,i)=>{let box=el('div',null,'case-stage');box.append(el('h4',s[
 function compute(){let a=['laps','partial','packs','years'].map(k=>$(k).value.trim()),[l,p,pk,y]=a.map(Number);$('distance').textContent=a[0]&&a[1]&&Number.isInteger(l)&&l>=0&&p>=0&&p<30&&Number.isFinite(p)?(l*30+p).toLocaleString(undefined,{maximumFractionDigits:2})+' m':'Enter a whole number of lengths and 0–29.99 m';$('packyears').textContent=a[2]&&a[3]&&Number.isFinite(pk)&&Number.isFinite(y)&&pk>=0&&y>=0?(pk*y).toLocaleString(undefined,{maximumFractionDigits:2})+' pack-years':'Enter valid nonnegative values'}
 ['laps','partial','packs','years'].forEach(k=>$(k).addEventListener('input',compute));compute();
 const terms=[["Pulmonary rehabilitation", "Individualized exercise, education and behavior-change program for chronic respiratory disease."], ["Deconditioning", "Loss of endurance, strength and functional capacity from inactivity."], ["ILD", "Interstitial lung disease."], ["Cor pulmonale", "Right ventricular structural or functional change caused by pulmonary disease or pulmonary hypertension."], ["Contraindication", "Condition or finding that may make an intervention unsafe."], ["6MWT", "Six-minute walk test; standardized measure of functional walking capacity."], ["CPET / CPX", "Cardiopulmonary exercise testing; graded exercise with gas exchange and cardiovascular monitoring."], ["Borg dyspnea scale", "0\u201310 symptom intensity scale used to rate breathlessness."], ["RPE", "Rating of perceived exertion; classic Borg scale ranges from 6 to 20."], ["V\u0307E", "Minute ventilation, volume of air moved per minute."], ["V\u0307O\u2082", "Rate of oxygen uptake by the body."], ["Peak V\u0307O\u2082", "Highest oxygen uptake measured during a test."], ["V\u0307O\u2082max", "Maximal oxygen uptake when the criteria for a true maximum are met."], ["V\u0307CO\u2082", "Carbon dioxide output per minute."], ["RER", "Respiratory exchange ratio measured at the mouth: V\u0307CO\u2082/V\u0307O\u2082."], ["RQ", "Respiratory quotient at the cellular level."], ["V\u0307E/V\u0307CO\u2082", "Ventilation relative to carbon dioxide output."], ["O\u2082 pulse", "Oxygen uptake per heartbeat (V\u0307O\u2082/HR)."], ["Exertional desaturation", "Fall in oxygen saturation during activity."], ["FITT", "Frequency, intensity, time and type of exercise."], ["Interval training", "Alternating bouts of activity and recovery."], ["Aerobic training", "Endurance training involving sustained or intermittent rhythmic activity."], ["Resistance training", "Training muscles against a load to improve strength."], ["Air trapping", "Incomplete emptying of lung gas before the next breath."], ["Dynamic hyperinflation", "Increase in end-expiratory lung volume during successive breaths, commonly during exertion in COPD."], ["Pursed-lip breathing", "Gentle inspiration followed by slower exhalation through relaxed pursed lips."], ["Energy conservation", "Planning, pacing and positioning to reduce unnecessary effort during daily tasks."], ["Pack-year", "One pack per day for one year; packs/day \u00d7 years."], ["Nicotine dependence", "Chronic condition involving nicotine use, cravings and withdrawal."], ["5 A\u2019s", "Ask, Advise, Assess, Assist and Arrange."], ["5 R\u2019s", "Relevance, Risks, Rewards, Roadblocks and Repetition."], ["NRT", "Nicotine replacement therapy."], ["Varenicline", "Partial nicotinic receptor agonist used for smoking cessation."], ["Bupropion SR", "Non-nicotine prescription medication that can reduce tobacco withdrawal and cravings."], ["Carboxyhemoglobin", "Hemoglobin bound to carbon monoxide."], ["Psychosocial assessment", "Evaluation of emotional, mental, social and environmental factors affecting care."], ["Individualized treatment plan", "Written plan outlining diagnosis, services and patient-centered goals."], ["MAC", "Medicare Administrative Contractor."], ["Teach-back", "Patient explains or demonstrates information to verify learning."], ["Maintenance exercise", "Continued individualized activity after the initial rehabilitation program."],["Short-term rehabilitation goal", "A measurable achievable objective early in rehabilitation, such as demonstrating a prescribed technique."],["Long-term rehabilitation outcome", "Functional, symptom or quality-of-life change assessed over time."]];let mode=0,idx=0,flipped=false;function glossary(){let v=$('glsearch').value.toLowerCase();$('gllist').replaceChildren();terms.filter(t=>t.join(' ').toLowerCase().includes(v)).forEach(t=>{let d=el('details');d.append(el('summary',t[0]),el('p',t[1]));$('gllist').append(d)})}function flash(){let remaining=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));if(!remaining.length){$('flash').textContent='All cards mastered';$('deckstatus').textContent=terms.length+'/'+terms.length;return}if(!remaining.includes(idx))idx=remaining[0];$('flash').textContent=terms[idx][flipped?1-mode:mode];$('deckstatus').textContent=`${mastery[mode].length} / ${terms.length} mastered · click card to flip`;}function nextCard(){let r=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));idx=r.find(i=>i>idx)??r[0]??0;flipped=false;flash()}$('glopen').onclick=()=>{$('glpanel').hidden=false;$('glsearch').focus()};$('glclose').onclick=()=>{$('glpanel').hidden=true;$('glopen').focus()};$('glsearch').oninput=glossary;$('flash').onclick=()=>{flipped=!flipped;flash()};$('flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('flash').click()}};$('flipmode').onclick=()=>{mode=1-mode;$('flipmode').textContent=mode?'Definition → term':'Term → definition';flipped=false;flash()};$('again').onclick=nextCard;$('master').onclick=()=>{if(!mastery[mode].includes(idx))mastery[mode].push(idx);save();nextCard()};$('resetdeck').onclick=()=>{mastery[mode]=[];save();flash()};glossary();flash();renderNav();
-</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script></body></html>
+</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script>
+  <script>
+  /* ── 508 Accessibility: keyboard navigation for hotspot activities ── */
+  (function () {
+    function initA11yHotspots() {
+      document.querySelectorAll('.hotspot-demo').forEach(function (demo) {
+        var buttons = Array.from(demo.querySelectorAll('.hotspot-btn'));
+        var panel   = demo.querySelector('.hotspot-panel');
+
+        /* aria-live region so screen readers hear the hotspot content */
+        var live = demo.querySelector('[data-a11y-live]');
+        if (!live) {
+          live = document.createElement('div');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-a11y-live', '1');
+          live.className = 'sr-only';
+          demo.appendChild(live);
+        }
+
+        buttons.forEach(function (btn, idx) {
+          /* Arrow-key, Home, End navigation within the hotspot group */
+          btn.addEventListener('keydown', function (e) {
+            var target;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              target = buttons[(idx + 1) % buttons.length];
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              target = buttons[(idx - 1 + buttons.length) % buttons.length];
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              target = buttons[0];
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              target = buttons[buttons.length - 1];
+            }
+            if (target) target.focus();
+          });
+
+          /* On activation, push content to aria-live region */
+          btn.addEventListener('click', function () {
+            var title = btn.dataset.title || '';
+            var text  = btn.dataset.text  || '';
+            live.textContent = title + '. ' + text;
+            if (panel) panel.setAttribute('aria-label', title + ': ' + text);
+          });
+        });
+
+        /* When focus enters the hotspot container, route to first unvisited button */
+        var container = demo.querySelector('.hotspot-lung');
+        if (container && buttons.length > 0) {
+          container.addEventListener('focus', function () {
+            var first = buttons.find(function (b) {
+              return !b.classList.contains('visited');
+            }) || buttons[0];
+            first.focus();
+          }, true);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initA11yHotspots);
+    } else {
+      initA11yHotspots();
+    }
+  })();
+  </script>
+
+</body></html>

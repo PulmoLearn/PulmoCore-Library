@@ -57,4 +57,74 @@ function updateInspect(){document.querySelectorAll('[data-room]').forEach(b=>{co
 function displayRoom(i){currentRoom=i;let box=$('homeResult');box.replaceChildren();const [title,finding,action,priority]=rooms[i];box.append(el('h3',title),el('p',finding));function showAction(){if(!inspected.includes(i))inspected.push(i);completed.inspected=inspected;save();displayRoom(i);updateInspect()}if(inspected.includes(i)){box.append(el('span',priority,'priority'+(priority.startsWith('Evaluate')?' mod':'')),el('p',action));}else{box.append(el('p','What would you recommend?'),button('Reveal corrective action',showAction))}updateInspect()}
 document.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>displayRoom(Number(b.dataset.room))));updateInspect();
 const terms=[["Home assessment", "Evaluation of patient needs and the environment where care will occur."], ["OASIS", "Outcome and Assessment Information Set; standardized data used in home health assessments as applicable."], ["Baseline", "The patient\u2019s usual documented clinical condition for comparison."], ["Dyspnea", "Subjective sensation of difficult breathing."], ["Auscultation", "Listening to body sounds, including breath sounds."], ["Accessory muscles", "Muscles used to assist breathing when effort increases."], ["Cyanosis", "Bluish discoloration associated with increased deoxygenated hemoglobin; may be difficult to see."], ["Edema", "Swelling due to excess fluid in tissues."], ["SpO\u2082", "Pulse oximeter estimate of arterial oxygen saturation."], ["Perfusion", "Blood flow through tissue."], ["PaCO\u2082", "Arterial partial pressure of carbon dioxide; reflects ventilation in clinical context."], ["ADLs", "Activities of daily living such as bathing, dressing and eating."], ["IADLs", "Instrumental activities of daily living, including shopping, cooking and medication management."], ["Dexterity", "Ability to perform fine movements with hands and fingers."], ["Endurance", "Ability to continue an activity over time."], ["Cognition", "Mental processes involved in understanding, remembering and responding."], ["Caregiver", "Person who provides assistance or care."], ["Teach-back", "Patient or caregiver explains or demonstrates instructions in their own words."], ["Medication reconciliation", "Compare intended medications with actual use and resolve discrepancies through the care team."], ["Psychosocial", "Relationship between emotional well-being and social circumstances."], ["Caregiver burden", "Physical, emotional or practical strain of providing care."], ["Neglect", "Failure to provide necessary care, subject to applicable legal definition."], ["Health literacy", "Ability to access, understand and use health information and services."], ["Trigger", "Exposure that can provoke or worsen symptoms."], ["Combustion", "Burning; oxygen supports combustion but is not itself flammable."], ["Grounding", "Electrical safety provision for equipment where required by design."], ["Egress", "A route for exiting or evacuating a location."], ["Backup power", "Compatible alternative energy source used when normal electricity is lost."], ["Plan of care", "Coordinated goals, authorized interventions and reassessment activities."], ["SBAR", "Situation, Background, Assessment, Recommendation; structured communication."], ["Telemedicine", "Remote clinical service using communication technology."], ["Telemonitoring", "Remote collection and review of patient or equipment data."], ["mHealth", "Health-related tools using mobile technology."], ["Reassessment", "Repeat evaluation comparing current status to baseline and goals."], ["Discharge from service", "Ending a specific service when appropriate; not necessarily ending prescribed equipment therapy."],["Pressure injury", "Tissue damage related to pressure or pressure with shear, including from medical devices."],["Skin turgor", "Skin elasticity; altered turgor may suggest dehydration but has limitations."]];let mode=0,idx=0,flipped=false;function glossary(){let v=$('glsearch').value.toLowerCase();$('gllist').replaceChildren();terms.filter(t=>t.join(' ').toLowerCase().includes(v)).forEach(t=>{let d=el('details');d.append(el('summary',t[0]),el('p',t[1]));$('gllist').append(d)})}function flash(){let remaining=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));if(!remaining.length){$('flash').textContent='All cards mastered';$('deckstatus').textContent=terms.length+'/'+terms.length;return}if(!remaining.includes(idx))idx=remaining[0];$('flash').textContent=terms[idx][flipped?1-mode:mode];$('deckstatus').textContent=`${mastery[mode].length} / ${terms.length} mastered · click card to flip`;}function nextCard(){let r=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));idx=r.find(i=>i>idx)??r[0]??0;flipped=false;flash()}$('glopen').onclick=()=>{$('glpanel').hidden=false;$('glsearch').focus()};$('glclose').onclick=()=>{$('glpanel').hidden=true;$('glopen').focus()};$('glsearch').oninput=glossary;$('flash').onclick=()=>{flipped=!flipped;flash()};$('flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('flash').click()}};$('flipmode').onclick=()=>{mode=1-mode;$('flipmode').textContent=mode?'Definition → term':'Term → definition';flipped=false;flash()};$('again').onclick=nextCard;$('master').onclick=()=>{if(!mastery[mode].includes(idx))mastery[mode].push(idx);save();nextCard()};$('resetdeck').onclick=()=>{mastery[mode]=[];save();flash()};glossary();flash();renderNav();
-</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script></body></html>
+</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script>
+  <script>
+  /* ── 508 Accessibility: keyboard navigation for hotspot activities ── */
+  (function () {
+    function initA11yHotspots() {
+      document.querySelectorAll('.hotspot-demo').forEach(function (demo) {
+        var buttons = Array.from(demo.querySelectorAll('.hotspot-btn'));
+        var panel   = demo.querySelector('.hotspot-panel');
+
+        /* aria-live region so screen readers hear the hotspot content */
+        var live = demo.querySelector('[data-a11y-live]');
+        if (!live) {
+          live = document.createElement('div');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-a11y-live', '1');
+          live.className = 'sr-only';
+          demo.appendChild(live);
+        }
+
+        buttons.forEach(function (btn, idx) {
+          /* Arrow-key, Home, End navigation within the hotspot group */
+          btn.addEventListener('keydown', function (e) {
+            var target;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              target = buttons[(idx + 1) % buttons.length];
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              target = buttons[(idx - 1 + buttons.length) % buttons.length];
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              target = buttons[0];
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              target = buttons[buttons.length - 1];
+            }
+            if (target) target.focus();
+          });
+
+          /* On activation, push content to aria-live region */
+          btn.addEventListener('click', function () {
+            var title = btn.dataset.title || '';
+            var text  = btn.dataset.text  || '';
+            live.textContent = title + '. ' + text;
+            if (panel) panel.setAttribute('aria-label', title + ': ' + text);
+          });
+        });
+
+        /* When focus enters the hotspot container, route to first unvisited button */
+        var container = demo.querySelector('.hotspot-lung');
+        if (container && buttons.length > 0) {
+          container.addEventListener('focus', function () {
+            var first = buttons.find(function (b) {
+              return !b.classList.contains('visited');
+            }) || buttons[0];
+            first.focus();
+          }, true);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initA11yHotspots);
+    } else {
+      initA11yHotspots();
+    }
+  })();
+  </script>
+
+</body></html>

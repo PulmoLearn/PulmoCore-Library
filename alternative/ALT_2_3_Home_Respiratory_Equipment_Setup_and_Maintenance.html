@@ -74,4 +74,74 @@ const pinCases=[["Oxygen (O\u2082)", 2, 5, "<div class=\"pin-face\" role=\"img\"
 function renderPin(){let [gas,a,b,diagram]=pinCases[pinIndex];$('pinCount').textContent=(pinIndex+1)+' of '+pinCases.length;$('pinScore').textContent=pinCorrect+' correct';$('pinDiagram').innerHTML=diagram;$('pinChoices').replaceChildren();['Medical air','Oxygen (O₂)','Nitrous oxide (N₂O)'].forEach(label=>{let opt=button(label,()=>{if(pinAnswered)return;if(label!==gas){$('pinFeedback').textContent='Not quite. Check the two numbered pin positions and try again.';return}pinCorrect++;pinAnswered=true;$('pinScore').textContent=pinCorrect+' correct';$('pinFeedback').textContent='Correct! '+gas+' uses pins '+a+' and '+b+'.';opt.classList.add('correct');Array.from($('pinChoices').children).forEach(x=>x.disabled=true);if(pinIndex===pinCases.length-1){$('pinFeedback').textContent+=' All three matched. Verify the label in clinical practice.';$('pinNext').disabled=true}else{$('pinNext').disabled=false}});$('pinChoices').append(opt)});$('pinNext').disabled=true;$('pinFeedback').textContent='Choose the matching medical gas.'}
 $('pinNext').onclick=()=>{if(pinAnswered&&pinIndex<pinCases.length-1){pinIndex++;pinAnswered=false;renderPin()}};$('pinReset').onclick=()=>{pinIndex=0;pinCorrect=0;pinAnswered=false;renderPin()};renderPin();
 const terms=[["IFU", "Manufacturer instructions for use."], ["DME", "Durable medical equipment."], ["Concentrator", "Device that removes much of the nitrogen from ambient air to provide oxygen-rich gas."], ["Molecular sieve", "Material that preferentially adsorbs nitrogen in an oxygen concentrator."], ["Adsorption", "Adherence of gas molecules to a material surface."], ["Pressure swing adsorption", "Alternating pressurization and depressurization of sieve beds to separate gases."], ["POC", "Portable oxygen concentrator."], ["LOX", "Liquid oxygen stored at very low temperature."], ["Continuous flow", "Constant gas flow throughout the breathing cycle, measured in L/min."], ["Pulse dose", "Bolus of oxygen usually triggered by inspiration; device settings are not continuous L/min."], ["Cylinder factor", "Approximate usable liters per psi for a specific gas cylinder size."], ["Safety reserve", "Pressure remaining to avoid planned complete depletion."], ["Regulator", "Reduces high cylinder pressure to usable pressure."], ["PISS", "Pin Index Safety System: gas-specific pins and matching valve holes for high-pressure yokes. Medical air 1\u20135; oxygen 2\u20135; nitrous oxide 3\u20135."], ["Oxygen analyzer", "Instrument measuring oxygen concentration; requires appropriate verification/calibration."], ["pMDI", "Pressurized metered-dose inhaler."], ["DPI", "Dry powder inhaler."], ["Valved holding chamber", "Accessory that holds pMDI aerosol to aid inhalation."], ["Jet nebulizer", "Uses compressed gas to aerosolize liquid medication."], ["Mesh nebulizer", "Uses a vibrating perforated mesh to aerosolize medication."], ["Ultrasonic nebulizer", "Uses high-frequency vibration to produce aerosol."], ["PEP", "Positive expiratory pressure therapy."], ["Oscillatory PEP", "Expiratory resistance combined with oscillations to help mobilize secretions."], ["HFCWO", "High-frequency chest wall oscillation."], ["MI-E", "Mechanical insufflation\u2013exsufflation; cough-assist therapy."], ["CPAP", "Continuous positive airway pressure."], ["APAP", "Auto-adjusting positive airway pressure within a prescribed range."], ["Bilevel PAP", "Positive airway pressure with separate inspiratory and expiratory pressures."], ["IPAP", "Inspiratory positive airway pressure."], ["EPAP", "Expiratory positive airway pressure."], ["Pressure support", "Pressure difference between IPAP and EPAP for bilevel support."], ["Intentional leak", "Designed exhalation vent in a passive-leak circuit."], ["Unintentional leak", "Gas loss through an undesired opening, such as a poor mask seal."], ["Residual AHI", "Device-estimated remaining apnea and hypopnea events per hour of use; interpretation is device-specific."], ["Adherence", "Objective use of prescribed therapy; coverage minimums differ from clinical goals."], ["NIV", "Noninvasive ventilation."], ["HME", "Heat-moisture exchanger; passive airway humidification."], ["Heated humidifier", "Active device adding heat and moisture to inspired gas."], ["Stoma", "Surgically created airway opening."], ["Suction regulator", "Controls vacuum level applied to suction circuit."], ["Canister", "Container collecting suctioned secretions."], ["Test lung", "Simulation device used to verify ventilator performance."], ["Alarm limit", "Configured threshold for alerting to selected abnormal parameters."], ["Preventive maintenance", "Scheduled inspection/service according to manufacturer and organization requirements."], ["Backup ventilation", "Authorized alternate equipment or trained emergency support if primary ventilation fails."], ["Oxygen (O\u2082) cylinder color", "Green \u2014 U.S. medical gas cylinder shoulder convention; confirm label before use."], ["Medical air cylinder color", "Yellow \u2014 U.S. medical gas cylinder shoulder convention; confirm label before use."], ["Nitrous oxide (N\u2082O) cylinder color", "Blue \u2014 U.S. medical gas cylinder shoulder convention; confirm label before use."], ["Nitrogen (N\u2082) cylinder color", "Black \u2014 U.S. medical gas cylinder shoulder convention; confirm label before use."], ["Carbon dioxide (CO\u2082) cylinder color", "Gray \u2014 U.S. medical gas cylinder shoulder convention; confirm label before use."], ["Helium (He) cylinder color", "Brown \u2014 U.S. medical gas cylinder shoulder convention; confirm label before use."], ["Heliox (He + O\u2082) cylinder color", "Brown + green \u2014 U.S. medical gas cylinder shoulder convention; confirm label before use."], ["Oxygen + carbon dioxide (O\u2082 + CO\u2082) cylinder color", "Green + gray \u2014 U.S. medical gas cylinder shoulder convention; confirm label before use."], ["Oxygen PISS", "2 and 5"], ["Medical air PISS", "1 and 5"], ["Nitrous oxide PISS", "3 and 5"], ["DISS", "Diameter Index Safety System: specific diameter and thread connections for low-pressure medical gas equipment."],["Air entrainment", "Room air drawn into a high-flow gas jet; reduced entrainment can increase delivered FiO₂."],["Absolute humidity", "Mass of water vapor per liter of gas, commonly mg H₂O/L."],["Relative humidity", "Percent of the maximum water vapor possible at the current temperature."],["Micrometer (μm)", "One millionth of a meter; used to describe aerosol particle size."],["Mechanical insufflation–exsufflation", "Cough-assist device using alternating positive and negative airway pressure."],["Self-inflating resuscitator", "Manual ventilation bag that reinflates without a powered gas source."],["Home apnea monitor", "Prescribed cardiorespiratory monitor for selected patients; does not prevent SIDS."]];let mode=0,idx=0,flipped=false;function glossary(){let v=$('glsearch').value.toLowerCase();$('gllist').replaceChildren();terms.filter(t=>t.join(' ').toLowerCase().includes(v)).forEach(t=>{let d=el('details');d.append(el('summary',t[0]),el('p',t[1]));$('gllist').append(d)})}function flash(){let remaining=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));if(!remaining.length){$('flash').textContent='All cards mastered';$('deckstatus').textContent=terms.length+'/'+terms.length;return}if(!remaining.includes(idx))idx=remaining[0];$('flash').textContent=terms[idx][flipped?1-mode:mode];$('deckstatus').textContent=`${mastery[mode].length} / ${terms.length} mastered · click card to flip`;}function nextCard(){let r=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));idx=r.find(i=>i>idx)??r[0]??0;flipped=false;flash()}$('glopen').onclick=()=>{$('glpanel').hidden=false;$('glsearch').focus()};$('glclose').onclick=()=>{$('glpanel').hidden=true;$('glopen').focus()};$('glsearch').oninput=glossary;$('flash').onclick=()=>{flipped=!flipped;flash()};$('flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('flash').click()}};$('flipmode').onclick=()=>{mode=1-mode;$('flipmode').textContent=mode?'Definition → term':'Term → definition';flipped=false;flash()};$('again').onclick=nextCard;$('master').onclick=()=>{if(!mastery[mode].includes(idx))mastery[mode].push(idx);save();nextCard()};$('resetdeck').onclick=()=>{mastery[mode]=[];save();flash()};glossary();flash();renderNav();
-</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script></body></html>
+</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script>
+  <script>
+  /* ── 508 Accessibility: keyboard navigation for hotspot activities ── */
+  (function () {
+    function initA11yHotspots() {
+      document.querySelectorAll('.hotspot-demo').forEach(function (demo) {
+        var buttons = Array.from(demo.querySelectorAll('.hotspot-btn'));
+        var panel   = demo.querySelector('.hotspot-panel');
+
+        /* aria-live region so screen readers hear the hotspot content */
+        var live = demo.querySelector('[data-a11y-live]');
+        if (!live) {
+          live = document.createElement('div');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-a11y-live', '1');
+          live.className = 'sr-only';
+          demo.appendChild(live);
+        }
+
+        buttons.forEach(function (btn, idx) {
+          /* Arrow-key, Home, End navigation within the hotspot group */
+          btn.addEventListener('keydown', function (e) {
+            var target;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              target = buttons[(idx + 1) % buttons.length];
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              target = buttons[(idx - 1 + buttons.length) % buttons.length];
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              target = buttons[0];
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              target = buttons[buttons.length - 1];
+            }
+            if (target) target.focus();
+          });
+
+          /* On activation, push content to aria-live region */
+          btn.addEventListener('click', function () {
+            var title = btn.dataset.title || '';
+            var text  = btn.dataset.text  || '';
+            live.textContent = title + '. ' + text;
+            if (panel) panel.setAttribute('aria-label', title + ': ' + text);
+          });
+        });
+
+        /* When focus enters the hotspot container, route to first unvisited button */
+        var container = demo.querySelector('.hotspot-lung');
+        if (container && buttons.length > 0) {
+          container.addEventListener('focus', function () {
+            var first = buttons.find(function (b) {
+              return !b.classList.contains('visited');
+            }) || buttons[0];
+            first.focus();
+          }, true);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initA11yHotspots);
+    } else {
+      initA11yHotspots();
+    }
+  })();
+  </script>
+
+</body></html>

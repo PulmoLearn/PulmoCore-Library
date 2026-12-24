@@ -59,4 +59,74 @@ const boxes=[];
 function revealStages(){let ready=true;boxes.forEach((b,i)=>{b.hidden=!ready;ready=ready&&!!completed['case_'+i]});completed.caseReview=ready;save();checkGate(6)}
 stages.forEach((s,i)=>{let box=el('div',null,'case-stage');box.append(el('h4',s[0]));boxes.push(box);ask(box,[s[1],s[2],s[3],s[4]],'case_'+i,revealStages);$('caseReview').append(box)});revealStages();
 const terms=[["Autonomy", "Respect for the patient\u2019s informed choices."], ["Beneficence", "Acting to benefit the patient."], ["Nonmaleficence", "Avoiding or minimizing harm."], ["Justice", "Fair and equitable care."], ["Fidelity", "Keeping professional commitments."], ["Veracity", "Truthfulness."], ["Ethics of care", "Ethical approach emphasizing relationships, empathy and context."], ["Goals of care", "Patient-centered outcomes that guide clinical decisions."], ["Medical prognosis", "Expected disease course and outcome."], ["Rehabilitation prognosis", "Expected potential for recovery of function or independence."], ["Decision-making capacity", "Clinical ability to understand, appreciate, reason about and communicate a particular decision."], ["Competence", "Generally a legal determination of ability to make decisions."], ["Informed consent", "Voluntary agreement after understandable information about risks, benefits and alternatives."], ["Informed refusal", "Voluntary decision to decline treatment after understanding relevant information."], ["Surrogate", "Legally authorized person making health decisions when the patient cannot do so."], ["Substituted judgment", "Deciding as the patient would based on known values and wishes."], ["Best interests", "Considering the patient\u2019s welfare and benefits and burdens when wishes are unknown."], ["Advance directive", "Document expressing future health care preferences and/or identifying a decision-maker."], ["Living will", "Advance directive describing treatment preferences."], ["DPAHC", "Durable power of attorney for health care; designates a health decision-maker under applicable law."], ["DNR / DNAR", "Do not resuscitate / do not attempt resuscitation order; addresses CPR in arrest."], ["DNI", "Do not intubate order."], ["POLST / MOLST", "Portable medical orders for serious illness; state names and requirements vary."], ["Palliative care", "Symptom relief and quality-of-life support during serious illness."], ["Hospice", "Interdisciplinary end-of-life care for eligible patients who elect hospice."], ["Dyspnea", "Subjective discomfort or difficulty breathing."], ["Hypoxemia", "Abnormally low oxygen in arterial blood."], ["NIV", "Noninvasive ventilation, generally delivered through a mask."], ["Withholding", "Not initiating a treatment."], ["Withdrawing", "Discontinuing a treatment already in use."], ["Time-limited trial", "Planned trial of therapy with agreed goals and reassessment."], ["Refractory symptom", "Symptom not adequately relieved despite appropriate treatments."], ["Palliative sedation", "Clinician-directed reduction in awareness to relieve otherwise refractory suffering in selected patients."], ["Doctrine of double effect", "Ethical reasoning distinguishing intended benefit from foreseeable but unintended harm under specific conditions."], ["Neuromuscular blocking agent", "Drug that prevents muscle movement without providing sedation or analgesia."], ["Medical aid in dying", "Distinct legally regulated practice in certain jurisdictions; not routine symptom relief or withdrawal of unwanted treatment."], ["Euthanasia", "Intentional ending of a person\u2019s life by another person to relieve suffering."], ["Ethics consultation", "Resource to clarify ethical concerns and help resolve disagreement."], ["Conscientious objection", "Objection based on sincerely held moral or ethical beliefs; requires safe continuity and policy-based escalation."],["Brain death/death by neurologic criteria (BD/DNC)", "Death determined in accordance with accepted medical standards and applicable law after permanent loss of all brain function, including the brainstem."],["Apnea test", "Assessment for spontaneous respiratory effort during a controlled hypercarbic, acidotic stimulus in a formal BD/DNC evaluation."],["Hypercarbia", "Elevated arterial carbon dioxide (PaCO₂)."],["Ancillary testing", "An approved additional test used when the clinical exam or apnea test cannot be safely or fully completed or interpreted in the required circumstances."]];let mode=0,idx=0,flipped=false;function glossary(){let v=$('glsearch').value.toLowerCase();$('gllist').replaceChildren();terms.filter(t=>t.join(' ').toLowerCase().includes(v)).forEach(t=>{let d=el('details');d.append(el('summary',t[0]),el('p',t[1]));$('gllist').append(d)})}function flash(){let remaining=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));if(!remaining.length){$('flash').textContent='All cards mastered';$('deckstatus').textContent=terms.length+'/'+terms.length;return}if(!remaining.includes(idx))idx=remaining[0];$('flash').textContent=terms[idx][flipped?1-mode:mode];$('deckstatus').textContent=`${mastery[mode].length} / ${terms.length} mastered · click card to flip`;}function nextCard(){let r=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));idx=r.find(i=>i>idx)??r[0]??0;flipped=false;flash()}$('glopen').onclick=()=>{$('glpanel').hidden=false;$('glsearch').focus()};$('glclose').onclick=()=>{$('glpanel').hidden=true;$('glopen').focus()};$('glsearch').oninput=glossary;$('flash').onclick=()=>{flipped=!flipped;flash()};$('flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('flash').click()}};$('flipmode').onclick=()=>{mode=1-mode;$('flipmode').textContent=mode?'Definition → term':'Term → definition';flipped=false;flash()};$('again').onclick=nextCard;$('master').onclick=()=>{if(!mastery[mode].includes(idx))mastery[mode].push(idx);save();nextCard()};$('resetdeck').onclick=()=>{mastery[mode]=[];save();flash()};glossary();flash();renderNav();
-</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script></body></html>
+</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script>
+  <script>
+  /* ── 508 Accessibility: keyboard navigation for hotspot activities ── */
+  (function () {
+    function initA11yHotspots() {
+      document.querySelectorAll('.hotspot-demo').forEach(function (demo) {
+        var buttons = Array.from(demo.querySelectorAll('.hotspot-btn'));
+        var panel   = demo.querySelector('.hotspot-panel');
+
+        /* aria-live region so screen readers hear the hotspot content */
+        var live = demo.querySelector('[data-a11y-live]');
+        if (!live) {
+          live = document.createElement('div');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-a11y-live', '1');
+          live.className = 'sr-only';
+          demo.appendChild(live);
+        }
+
+        buttons.forEach(function (btn, idx) {
+          /* Arrow-key, Home, End navigation within the hotspot group */
+          btn.addEventListener('keydown', function (e) {
+            var target;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              target = buttons[(idx + 1) % buttons.length];
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              target = buttons[(idx - 1 + buttons.length) % buttons.length];
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              target = buttons[0];
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              target = buttons[buttons.length - 1];
+            }
+            if (target) target.focus();
+          });
+
+          /* On activation, push content to aria-live region */
+          btn.addEventListener('click', function () {
+            var title = btn.dataset.title || '';
+            var text  = btn.dataset.text  || '';
+            live.textContent = title + '. ' + text;
+            if (panel) panel.setAttribute('aria-label', title + ': ' + text);
+          });
+        });
+
+        /* When focus enters the hotspot container, route to first unvisited button */
+        var container = demo.querySelector('.hotspot-lung');
+        if (container && buttons.length > 0) {
+          container.addEventListener('focus', function () {
+            var first = buttons.find(function (b) {
+              return !b.classList.contains('visited');
+            }) || buttons[0];
+            first.focus();
+          }, true);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initA11yHotspots);
+    } else {
+      initA11yHotspots();
+    }
+  })();
+  </script>
+
+</body></html>

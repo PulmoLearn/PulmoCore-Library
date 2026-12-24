@@ -56,4 +56,74 @@ const dischargeStages=[
 ['Close the handoff','The supplier now confirms delivery and transport oxygen. Sam demonstrates use.','Document completed and pending tasks, communicate to the team, confirm follow-up and escalation contacts. Discharge proceeds only with team approval and a safe plan.']];
 let stage=0;function renderDischarge(){let root=$('discharge');root.replaceChildren();for(let i=0;i<=Math.min(stage,3);i++){let item=el('div',null,'mini');item.append(el('strong',(i+1)+'. '+dischargeStages[i][0]),el('p',dischargeStages[i][1]));if(i<stage||completed.discharge){item.append(el('p',dischargeStages[i][2],'pearl'))}else{item.append(button('Reveal next action',()=>{stage++;if(stage===4){completed.discharge=true;save();checkGate(5)}renderDischarge()}))}root.append(item)}if(completed.discharge)root.append(el('p','✓ Handoff plan verified.','pearl'))}if(completed.discharge)stage=4;renderDischarge();
 const terms=[["Post-acute care", "Care after the immediate hospital phase."], ["LTACH", "Long-term acute care hospital providing prolonged hospital-level care."], ["SNF", "Skilled nursing facility providing skilled nursing and rehabilitation."], ["IRF", "Inpatient rehabilitation facility offering intensive coordinated rehabilitation."], ["Home health", "Eligible skilled services delivered in the home."], ["Hospice", "Comfort-focused care for eligible patients with terminal illness."], ["CMS", "Centers for Medicare & Medicaid Services."], ["AARC", "American Association for Respiratory Care; professional guidance."], ["NBRC", "National Board for Respiratory Care; professional credentials."], ["Accreditation", "Evaluation against an accrediting organization\u2019s standards."], ["Certification", "Determination that program requirements are met."], ["Licensure", "State authorization to practice."], ["Credential", "Professional qualification awarded by a credentialing body."], ["PPS", "Prospective payment system using predefined classification and payment methods."], ["DRG", "Diagnosis-related group; classification of an inpatient stay."], ["ACA", "Affordable Care Act; federal law enacted in 2010."], ["DME", "Durable medical equipment ordered for medical use in the home."], ["DMEPOS", "Durable medical equipment, prosthetics, orthotics and supplies."], ["Medicare", "Federal health coverage for eligible older adults and certain younger people."], ["Medicaid", "Joint federal-state coverage for eligible people."], ["Part A", "Hospital insurance; qualifying inpatient and other eligible services."], ["Part B", "Medical insurance; outpatient care and eligible durable medical equipment."], ["Part C", "Medicare Advantage plan."], ["Part D", "Prescription drug coverage."], ["Medical necessity", "Clinical appropriateness under applicable coverage requirements."], ["Claim", "Request for payment for a service or item."], ["Deductible", "Amount paid before applicable insurance benefits start paying."], ["Copayment", "Fixed cost-sharing amount."], ["Coinsurance", "Percentage of allowed amount paid by patient."], ["Assignment", "Agreement to accept Medicare-approved amount subject to applicable cost sharing."], ["Prior authorization", "Plan approval required in advance for certain services or items."], ["Fraud", "Knowing false or deceptive conduct to obtain unauthorized benefit."], ["Abuse", "Practices inconsistent with sound medical, business or fiscal standards."], ["Upcoding", "Billing a code that overstates the service or severity."], ["Unbundling", "Separately billing components that should be paid together."], ["Duplicate billing", "Improperly charging the same service more than once."], ["Kickback", "Improper remuneration to induce or reward qualifying referrals."], ["False Claims Act", "Federal law addressing knowingly false claims to the government."], ["Audit trail", "Record of entries and changes that preserves accountability."], ["NCD", "National coverage determination."], ["LCD", "Local coverage determination."], ["Time of need", "When oxygen testing is relevant to the illness; inpatient testing within two days of discharge."], ["Group I oxygen", "Typically resting PaO\u2082 \u226455 or saturation \u226488%; exercise and sleep criteria also exist."], ["Group II oxygen", "PaO\u2082 56\u201359 or saturation 89%, with qualifying associated condition."], ["Teach-back", "Patient demonstrates or explains instructions in their own words."], ["Handoff", "Transfer of relevant information and responsibility between care team members."], ["HRRP", "Hospital Readmissions Reduction Program; payment linked to excess readmissions for selected conditions."], ["Utilization review", "Review of appropriate care level and resource use."],["Tracheostomy collar trial", "A monitored period of spontaneous breathing through a tracheostomy with prescribed oxygen/humidity."]];let mode=0,idx=0,flipped=false;function glossary(){let v=$('glsearch').value.toLowerCase();$('gllist').replaceChildren();terms.filter(t=>t.join(' ').toLowerCase().includes(v)).forEach(t=>{let d=el('details');d.append(el('summary',t[0]),el('p',t[1]));$('gllist').append(d)})}function flash(){let remaining=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));if(!remaining.length){$('flash').textContent='All cards mastered';$('deckstatus').textContent=terms.length+'/'+terms.length;return}if(!remaining.includes(idx))idx=remaining[0];$('flash').textContent=terms[idx][flipped?1-mode:mode];$('deckstatus').textContent=`${mastery[mode].length} / ${terms.length} mastered · click card to flip`;}function nextCard(){let r=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));idx=r.find(i=>i>idx)??r[0]??0;flipped=false;flash()}$('glopen').onclick=()=>{$('glpanel').hidden=false;$('glsearch').focus()};$('glclose').onclick=()=>{$('glpanel').hidden=true;$('glopen').focus()};$('glsearch').oninput=glossary;$('flash').onclick=()=>{flipped=!flipped;flash()};$('flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('flash').click()}};$('flipmode').onclick=()=>{mode=1-mode;$('flipmode').textContent=mode?'Definition → term':'Term → definition';flipped=false;flash()};$('again').onclick=nextCard;$('master').onclick=()=>{if(!mastery[mode].includes(idx))mastery[mode].push(idx);save();nextCard()};$('resetdeck').onclick=()=>{mastery[mode]=[];save();flash()};glossary();flash();renderNav();
-</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script></body></html>
+</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script>
+  <script>
+  /* ── 508 Accessibility: keyboard navigation for hotspot activities ── */
+  (function () {
+    function initA11yHotspots() {
+      document.querySelectorAll('.hotspot-demo').forEach(function (demo) {
+        var buttons = Array.from(demo.querySelectorAll('.hotspot-btn'));
+        var panel   = demo.querySelector('.hotspot-panel');
+
+        /* aria-live region so screen readers hear the hotspot content */
+        var live = demo.querySelector('[data-a11y-live]');
+        if (!live) {
+          live = document.createElement('div');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-a11y-live', '1');
+          live.className = 'sr-only';
+          demo.appendChild(live);
+        }
+
+        buttons.forEach(function (btn, idx) {
+          /* Arrow-key, Home, End navigation within the hotspot group */
+          btn.addEventListener('keydown', function (e) {
+            var target;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              target = buttons[(idx + 1) % buttons.length];
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              target = buttons[(idx - 1 + buttons.length) % buttons.length];
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              target = buttons[0];
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              target = buttons[buttons.length - 1];
+            }
+            if (target) target.focus();
+          });
+
+          /* On activation, push content to aria-live region */
+          btn.addEventListener('click', function () {
+            var title = btn.dataset.title || '';
+            var text  = btn.dataset.text  || '';
+            live.textContent = title + '. ' + text;
+            if (panel) panel.setAttribute('aria-label', title + ': ' + text);
+          });
+        });
+
+        /* When focus enters the hotspot container, route to first unvisited button */
+        var container = demo.querySelector('.hotspot-lung');
+        if (container && buttons.length > 0) {
+          container.addEventListener('focus', function () {
+            var first = buttons.find(function (b) {
+              return !b.classList.contains('visited');
+            }) || buttons[0];
+            first.focus();
+          }, true);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initA11yHotspots);
+    } else {
+      initA11yHotspots();
+    }
+  })();
+  </script>
+
+</body></html>

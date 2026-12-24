@@ -67,4 +67,74 @@ stages.forEach((s,i)=>{let box=el('div',null,'case-stage');box.append(el('h4',s[
 function compute(){let bv=$('best').value.trim(),cv=$('currentPEF').value.trim(),b=Number(bv),c=Number(cv);if(!bv||!cv||!Number.isFinite(b)||!Number.isFinite(c)||b<=0||c<0){$('zoneResult').textContent='Enter valid peak-flow values';$('zoneText').textContent='';$('zonePin').hidden=true;return}let pct=c/b*100,zone=pct>=80?'GREEN':pct>=50?'YELLOW':'RED';$('zoneResult').textContent=pct.toFixed(1)+'% of personal best · '+zone+' zone';$('zoneText').textContent=zone==='GREEN'?'Continue the individualized routine plan when symptoms are controlled.':zone==='YELLOW'?'Follow worsening-symptom instructions and reassess as directed.':'Follow emergency instructions; severe symptoms or poor response require emergency help.';$('zonePin').hidden=false;$('zonePin').style.left=Math.min(pct,100)+'%'}
 ['best','currentPEF'].forEach(k=>$(k).addEventListener('input',compute));compute();
 const terms=[["Health literacy", "Ability to find, understand and use health information and services."], ["Short-term objective", "Observable outcome expected during or soon after the current learning encounter."], ["Long-term objective", "Outcome expected over time, such as sustained self-management."], ["Readiness to learn", "Current physical, emotional and practical ability to participate in teaching."], ["Cognitive domain", "Learning involving knowledge, understanding and reasoning."], ["Affective domain", "Learning involving attitudes, values, feelings and motivation."], ["Psychomotor domain", "Learning involving physical skills and performance."], ["Patient-centered care", "Care aligned with the patient\u2019s needs, goals and preferences."], ["Trauma-informed care", "Approach emphasizing safety, trust, choice, collaboration and avoiding re-traumatization."], ["Qualified interpreter", "Person able to accurately, impartially and effectively interpret information, including relevant terminology."], ["Teach-back", "Learner explains information in their own words to verify understanding."], ["Return demonstration", "Learner performs the skill while clinician observes actual technique."], ["Demonstration", "Instructor shows how to perform a skill."], ["Chunk and check", "Present small amounts of information, then verify understanding before moving on."], ["Motivational interviewing", "Collaborative conversation supporting the patient\u2019s own motivation and reasons for change."], ["OARS", "Open questions, affirmations, reflective listening and summaries."], ["Adherence", "Extent to which agreed treatment recommendations are followed; assess barriers without blame."], ["Self-management", "Knowledge, skills and actions used to manage a health condition in daily life."], ["Action plan", "Individualized written instructions for routine care, worsening symptoms and emergencies."], ["PEF", "Peak expiratory flow: maximum flow during forceful exhalation."], ["Personal best PEF", "Patient\u2019s best peak flow established under appropriate conditions when well."], ["Green zone", "Common peak flow zone at or above 80% of personal best; symptoms and individualized plan guide care."], ["Yellow zone", "Common peak flow zone from 50% to less than 80% of personal best."], ["Red zone", "Common peak flow zone below 50% of personal best; follow emergency plan."], ["pMDI", "Pressurized metered-dose inhaler."], ["Valved holding chamber", "Accessory for compatible pMDI that holds aerosol for inhalation."], ["DPI", "Dry powder inhaler."], ["Controller medication", "Prescribed therapy used to control disease according to the individualized plan."], ["Reliever medication", "Prescribed medicine used for symptom relief according to the plan."], ["ICS", "Inhaled corticosteroid."], ["5 A\u2019s", "Ask, Advise, Assess, Assist, Arrange."], ["5 R\u2019s", "Relevance, Risks, Rewards, Roadblocks, Repetition."], ["Pulmonary rehabilitation", "Individualized program of exercise, education and behavior change."], ["DME", "Durable medical equipment."], ["Caregiver competency", "Verified ability to perform essential assigned skills safely."], ["Care transition", "Transfer between settings or teams requiring communication and continuity."], ["Discharge readiness", "Clinical and practical readiness, including needed equipment, support, knowledge and skills."], ["Escalation", "Promptly contacting appropriate clinical or emergency resources when needs exceed the present plan or scope."],["PEP therapy", "Positive expiratory pressure therapy; generates pressure during exhalation with an adequate interface seal."],["Small-volume nebulizer (SVN)", "Device that converts liquid medication to inhalable aerosol."]];let mode=0,idx=0,flipped=false;function glossary(){let v=$('glsearch').value.toLowerCase();$('gllist').replaceChildren();terms.filter(t=>t.join(' ').toLowerCase().includes(v)).forEach(t=>{let d=el('details');d.append(el('summary',t[0]),el('p',t[1]));$('gllist').append(d)})}function flash(){let remaining=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));if(!remaining.length){$('flash').textContent='All cards mastered';$('deckstatus').textContent=terms.length+'/'+terms.length;return}if(!remaining.includes(idx))idx=remaining[0];$('flash').textContent=terms[idx][flipped?1-mode:mode];$('deckstatus').textContent=`${mastery[mode].length} / ${terms.length} mastered · click card to flip`;}function nextCard(){let r=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));idx=r.find(i=>i>idx)??r[0]??0;flipped=false;flash()}$('glopen').onclick=()=>{$('glpanel').hidden=false;$('glsearch').focus()};$('glclose').onclick=()=>{$('glpanel').hidden=true;$('glopen').focus()};$('glsearch').oninput=glossary;$('flash').onclick=()=>{flipped=!flipped;flash()};$('flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('flash').click()}};$('flipmode').onclick=()=>{mode=1-mode;$('flipmode').textContent=mode?'Definition → term':'Term → definition';flipped=false;flash()};$('again').onclick=nextCard;$('master').onclick=()=>{if(!mastery[mode].includes(idx))mastery[mode].push(idx);save();nextCard()};$('resetdeck').onclick=()=>{mastery[mode]=[];save();flash()};glossary();flash();renderNav();
-</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script></body></html>
+</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script>
+  <script>
+  /* ── 508 Accessibility: keyboard navigation for hotspot activities ── */
+  (function () {
+    function initA11yHotspots() {
+      document.querySelectorAll('.hotspot-demo').forEach(function (demo) {
+        var buttons = Array.from(demo.querySelectorAll('.hotspot-btn'));
+        var panel   = demo.querySelector('.hotspot-panel');
+
+        /* aria-live region so screen readers hear the hotspot content */
+        var live = demo.querySelector('[data-a11y-live]');
+        if (!live) {
+          live = document.createElement('div');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-a11y-live', '1');
+          live.className = 'sr-only';
+          demo.appendChild(live);
+        }
+
+        buttons.forEach(function (btn, idx) {
+          /* Arrow-key, Home, End navigation within the hotspot group */
+          btn.addEventListener('keydown', function (e) {
+            var target;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              target = buttons[(idx + 1) % buttons.length];
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              target = buttons[(idx - 1 + buttons.length) % buttons.length];
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              target = buttons[0];
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              target = buttons[buttons.length - 1];
+            }
+            if (target) target.focus();
+          });
+
+          /* On activation, push content to aria-live region */
+          btn.addEventListener('click', function () {
+            var title = btn.dataset.title || '';
+            var text  = btn.dataset.text  || '';
+            live.textContent = title + '. ' + text;
+            if (panel) panel.setAttribute('aria-label', title + ': ' + text);
+          });
+        });
+
+        /* When focus enters the hotspot container, route to first unvisited button */
+        var container = demo.querySelector('.hotspot-lung');
+        if (container && buttons.length > 0) {
+          container.addEventListener('focus', function () {
+            var first = buttons.find(function (b) {
+              return !b.classList.contains('visited');
+            }) || buttons[0];
+            first.focus();
+          }, true);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initA11yHotspots);
+    } else {
+      initA11yHotspots();
+    }
+  })();
+  </script>
+
+</body></html>

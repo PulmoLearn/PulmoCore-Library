@@ -75,4 +75,74 @@ let calc=[['Time in bed (min)',480,1,1000],['Total sleep (min)',360,1,1000],['Ob
 // Exact stage minutes: W 120, N1 36, N2 180, N3 72, REM 72. First REM after 90 minutes of sleep-period elapsed time.
 let segments=[['W',30],['N1',12],['N2',48],['N3',30],['R',18],['W',20],['N1',8],['N2',45],['N3',24],['R',18],['W',25],['N1',8],['N2',42],['N3',18],['R',18],['W',25],['N1',8],['N2',45],['R',18],['W',20]];let ymap={W:24,R:52,N1:80,N2:108,N3:136},x=55,d='';for(let [st,m] of segments){let y=ymap[st];d+=(d?'V':'M'+x+' ')+y+' H'+(x+=m*1.6)}let s='<div class="plot"><svg viewBox="0 0 850 205" role="img" aria-label="Simulated hypnogram">';Object.entries(ymap).forEach(([a,y])=>s+=`<text x="10" y="${y+4}" font-size="12">${a}</text><line x1="55" x2="823" y1="${y}" y2="${y}" stroke="#dae7ed"/>`);s+=`<path d="${d}" stroke="#158f91" stroke-width="3" fill="none"/>`;for(let i=0;i<=8;i+=2)s+=`<text x="${55+i*96}" y="170" text-anchor="middle" font-size="12">${(22+i)%24}:00</text>`;$('reportplots').innerHTML=s+'</svg><p class="caption">Hypnogram: W = wake; R = REM. Sleep stages and durations correspond to the report totals.</p></div>';
 const terms=[['PSG','Attended recording of sleep and physiological signals.'],['EEG','Electrical brain activity.'],['EOG','Eye movement recording.'],['EMG','Muscle electrical activity.'],['Impedance','Opposition to electrical signal flow at the electrode interface.'],['Montage','Arrangement of recording derivations.'],['Epoch','Thirty-second sleep scoring interval.'],['N2','Sleep stage characterized by qualifying spindles or K-complexes.'],['N3','Slow-wave sleep.'],['REM','Rapid eye movement sleep with low chin tone.'],['Obstructive apnea','Airflow cessation with persistent effort.'],['Central apnea','Airflow cessation with absent effort.'],['Mixed apnea','Apnea with initial absent effort then resumed effort.'],['Hypopnea','Qualifying partial airflow reduction with desaturation or arousal.'],['RERA','Respiratory effort-related arousal not meeting apnea or hypopnea criteria.'],['AHI','Apneas plus hypopneas per hour asleep.'],['RDI','AHI events plus RERAs per hour asleep in this lesson.'],['CAI','Central apneas per hour asleep.'],['WASO','Wake after sleep onset.'],['TST','Total sleep time.'],['ODI','Oxygen desaturation index.'],['CPAP','Continuous positive airway pressure.'],['IPAP','Inspiratory positive airway pressure.'],['EPAP','Expiratory positive airway pressure.'],['Pressure support','IPAP minus EPAP.'],['T90','Time with oxygen saturation below 90%.'],['HSAT','Home sleep apnea testing.'],['MSLT','Multiple sleep latency test.'],['MWT','Maintenance of wakefulness test.'],["Obesity hypoventilation syndrome (OHS)", "Obesity, sleep-disordered breathing and awake PaCO₂ ≥45 mmHg after excluding other causes of hypoventilation."],["Daytime hypercapnia", "Elevated PaCO₂ while awake."]];let mode=0,idx=0,flipped=false;function glossary(){let v=$('glsearch').value.toLowerCase();$('gllist').replaceChildren();terms.filter(t=>t.join(' ').toLowerCase().includes(v)).forEach(t=>{let d=el('details');d.append(el('summary',t[0]),el('p',t[1]));$('gllist').append(d)})}function flash(){let remaining=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));if(!remaining.length){$('flash').textContent='All cards mastered';$('deckstatus').textContent=terms.length+'/'+terms.length;return}if(!remaining.includes(idx))idx=remaining[0];$('flash').textContent=terms[idx][flipped?1-mode:mode];$('deckstatus').textContent=`${mastery[mode].length} / ${terms.length} mastered · click card to flip`;}function nextCard(){let r=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));idx=r.find(i=>i>idx)??r[0]??0;flipped=false;flash()}$('glopen').onclick=()=>{$('glpanel').hidden=false;$('glsearch').focus()};$('glclose').onclick=()=>{$('glpanel').hidden=true;$('glopen').focus()};$('glsearch').oninput=glossary;$('flash').onclick=()=>{flipped=!flipped;flash()};$('flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('flash').click()}};$('flipmode').onclick=()=>{mode=1-mode;$('flipmode').textContent=mode?'Definition → term':'Term → definition';flipped=false;flash()};$('again').onclick=nextCard;$('master').onclick=()=>{if(!mastery[mode].includes(idx))mastery[mode].push(idx);save();nextCard()};$('resetdeck').onclick=()=>{mastery[mode]=[];save();flash()};glossary();flash();renderNav();
-</script><script>(function(){function init(){const imp=document.getElementById('impDemo'), f=document.getElementById('freqDemo'), a=document.getElementById('ampDemo');function drawImp(){const v=+imp.value;document.getElementById('impValue').textContent=v+' kΩ';document.getElementById('impTrace').setAttribute('d',Array.from({length:1161},(_,i)=>{const x=10+i/2,y=55+8*Math.sin(i*.09)+3*Math.sin(i*.21)+Math.max(0,v-5)*.9*Math.sin(i*1.37);return (i?'L':'M')+x+' '+y.toFixed(2)}).join(' '));document.getElementById('impFeedback').textContent=v<=5?'Within the example EEG target. Verify the other electrodes and biological signals.':'Above the example EEG target. Inspect contact, prepare the site again if needed, reapply and recheck impedance.'}function drawWave(){const hz=+f.value,amp=+a.value;document.getElementById('freqValue').textContent=hz+' Hz';document.getElementById('ampValue').textContent=amp+' µV';document.getElementById('waveDemoTrace').setAttribute('d',Array.from({length:1061},(_,i)=>(i?'L':'M')+(50+i/2)+' '+(95-Math.sin(i/1060*hz*2*Math.PI)*amp*.4).toFixed(2)).join(' '))}imp.addEventListener('input',drawImp);f.addEventListener('input',drawWave);a.addEventListener('input',drawWave);drawImp();drawWave()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script></body></html>
+</script><script>(function(){function init(){const imp=document.getElementById('impDemo'), f=document.getElementById('freqDemo'), a=document.getElementById('ampDemo');function drawImp(){const v=+imp.value;document.getElementById('impValue').textContent=v+' kΩ';document.getElementById('impTrace').setAttribute('d',Array.from({length:1161},(_,i)=>{const x=10+i/2,y=55+8*Math.sin(i*.09)+3*Math.sin(i*.21)+Math.max(0,v-5)*.9*Math.sin(i*1.37);return (i?'L':'M')+x+' '+y.toFixed(2)}).join(' '));document.getElementById('impFeedback').textContent=v<=5?'Within the example EEG target. Verify the other electrodes and biological signals.':'Above the example EEG target. Inspect contact, prepare the site again if needed, reapply and recheck impedance.'}function drawWave(){const hz=+f.value,amp=+a.value;document.getElementById('freqValue').textContent=hz+' Hz';document.getElementById('ampValue').textContent=amp+' µV';document.getElementById('waveDemoTrace').setAttribute('d',Array.from({length:1061},(_,i)=>(i?'L':'M')+(50+i/2)+' '+(95-Math.sin(i/1060*hz*2*Math.PI)*amp*.4).toFixed(2)).join(' '))}imp.addEventListener('input',drawImp);f.addEventListener('input',drawWave);a.addEventListener('input',drawWave);drawImp();drawWave()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script>
+  <script>
+  /* ── 508 Accessibility: keyboard navigation for hotspot activities ── */
+  (function () {
+    function initA11yHotspots() {
+      document.querySelectorAll('.hotspot-demo').forEach(function (demo) {
+        var buttons = Array.from(demo.querySelectorAll('.hotspot-btn'));
+        var panel   = demo.querySelector('.hotspot-panel');
+
+        /* aria-live region so screen readers hear the hotspot content */
+        var live = demo.querySelector('[data-a11y-live]');
+        if (!live) {
+          live = document.createElement('div');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-a11y-live', '1');
+          live.className = 'sr-only';
+          demo.appendChild(live);
+        }
+
+        buttons.forEach(function (btn, idx) {
+          /* Arrow-key, Home, End navigation within the hotspot group */
+          btn.addEventListener('keydown', function (e) {
+            var target;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              target = buttons[(idx + 1) % buttons.length];
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              target = buttons[(idx - 1 + buttons.length) % buttons.length];
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              target = buttons[0];
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              target = buttons[buttons.length - 1];
+            }
+            if (target) target.focus();
+          });
+
+          /* On activation, push content to aria-live region */
+          btn.addEventListener('click', function () {
+            var title = btn.dataset.title || '';
+            var text  = btn.dataset.text  || '';
+            live.textContent = title + '. ' + text;
+            if (panel) panel.setAttribute('aria-label', title + ': ' + text);
+          });
+        });
+
+        /* When focus enters the hotspot container, route to first unvisited button */
+        var container = demo.querySelector('.hotspot-lung');
+        if (container && buttons.length > 0) {
+          container.addEventListener('focus', function () {
+            var first = buttons.find(function (b) {
+              return !b.classList.contains('visited');
+            }) || buttons[0];
+            first.focus();
+          }, true);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initA11yHotspots);
+    } else {
+      initA11yHotspots();
+    }
+  })();
+  </script>
+
+</body></html>

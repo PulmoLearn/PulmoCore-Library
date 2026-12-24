@@ -66,4 +66,74 @@ function num(id){let v=$(id).value.trim();return v&&Number.isFinite(Number(v))&&
 function compute(){let u=num('usual'),w=num('weight'),h=num('height'),o=num('vo2'),c=num('vco2');$('bmiResult').textContent=w&&h?'BMI: '+(w/(h*h)).toFixed(1)+' kg/m²':'BMI: enter valid weight and height';let loss=u&&w?(u-w)/u*100:null;$('lossResult').textContent=loss===null?'Enter valid weights':loss>=0?'Weight loss: '+loss.toFixed(1)+'%':'Weight gain: '+(-loss).toFixed(1)+'%';$('rerResult').textContent=o&&c?'RER: '+(c/o).toFixed(2):'RER: enter valid gas values';$('eeResult').textContent=o&&c?'Measured EE: '+Math.round((3.941*o/1000+1.106*c/1000)*1440).toLocaleString('en-US')+' kcal/day':'Measured EE: enter valid gas values'}
 ['usual','weight','height','vo2','vco2'].forEach(k=>$(k).addEventListener('input',compute));compute();
 const terms=[["Malnutrition", "Nutritional deficiency or imbalance affecting body composition, function and outcomes."], ["BMI", "Body mass index, weight in kilograms divided by height in meters squared."], ["Unintentional weight loss", "Loss without trying; percent loss uses usual weight as denominator."], ["Fat-free mass (FFM)", "Body mass other than fat, including muscle, bone, organs and water."], ["FFMI", "Fat-free mass index: FFM (kg) divided by height (m) squared."], ["DXA", "Dual-energy X-ray absorptiometry, a body composition assessment method."], ["BIA", "Bioelectrical impedance analysis, estimates body composition using electrical properties."], ["Cachexia", "Disease-related skeletal muscle wasting, with or without fat loss."], ["Sarcopenia", "Muscle disorder involving low strength and reduced muscle quantity or quality."], ["Catabolism", "Breakdown of complex molecules or tissue."], ["Anabolism", "Building complex molecules or tissues."], ["BMR", "Basal metabolic rate: energy required for basic functions under controlled conditions."], ["REE", "Resting energy expenditure: energy used at rest."], ["TEE", "Total energy expenditure over time."], ["Thermogenesis", "Energy associated with heat production."], ["Leptin", "Hormone primarily produced by fat cells involved in appetite and energy regulation."], ["Macronutrients", "Carbohydrates, protein and fat."], ["RQ", "Respiratory quotient: CO\u2082 produced divided by O\u2082 consumed at cellular level."], ["RER", "Respiratory exchange ratio: measured V\u0307CO\u2082/V\u0307O\u2082."], ["V\u0307O\u2082", "Oxygen uptake per minute."], ["V\u0307CO\u2082", "Carbon dioxide output per minute."], ["Indirect calorimetry", "Estimates energy expenditure by measuring respiratory gas exchange."], ["Modified Weir equation", "EE kcal/day = (3.941 \u00d7 V\u0307O\u2082 + 1.106 \u00d7 V\u0307CO\u2082) \u00d7 1440, gases in L/min."], ["FRC", "Functional residual capacity: volume after normal passive exhalation."], ["Dysphagia", "Difficulty swallowing."], ["Aspiration", "Material entering the airway below the vocal folds."], ["Silent aspiration", "Aspiration without obvious coughing or other overt signs."], ["SLP", "Speech-language pathologist, clinician who evaluates and treats swallowing/communication disorders."], ["EN", "Enteral nutrition via the GI tract."], ["PN", "Parenteral nutrition delivered intravenously."], ["NG tube", "Nasogastric tube from nose to stomach."], ["PEG", "Percutaneous endoscopic gastrostomy, access to stomach via abdominal wall."], ["Postpyloric feeding", "Enteral delivery beyond the stomach."], ["TPN", "Total parenteral nutrition administered intravenously."], ["Hypophosphatemia", "Abnormally low serum phosphate."], ["Hypokalemia", "Abnormally low serum potassium."], ["Hypomagnesemia", "Abnormally low serum magnesium."], ["ATP", "Adenosine triphosphate: cellular energy carrier."], ["Refeeding syndrome", "Potentially dangerous electrolyte, vitamin and fluid shifts after restarting nutrition in at-risk patients."], ["Thiamine", "Vitamin B\u2081, important for energy metabolism."], ["IGF-1", "Insulin-like growth factor 1, involved in growth and anabolic signaling."], ["Overfeeding", "Delivery of energy in excess of the patient\u2019s requirements."], ["Albumin and prealbumin", "Serum proteins influenced by inflammation and illness; not direct indicators of muscle mass or malnutrition."],["Dehydration", "Insufficient body water; assessment uses history, examination, trends and clinical context."],["Fluid overload", "Excess body fluid that can contribute to edema and respiratory symptoms."],["Skin turgor", "Skin elasticity; reduced turgor is one possible but nonspecific dehydration clue."]];let mode=0,idx=0,flipped=false;function glossary(){let v=$('glsearch').value.toLowerCase();$('gllist').replaceChildren();terms.filter(t=>t.join(' ').toLowerCase().includes(v)).forEach(t=>{let d=el('details');d.append(el('summary',t[0]),el('p',t[1]));$('gllist').append(d)})}function flash(){let remaining=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));if(!remaining.length){$('flash').textContent='All cards mastered';$('deckstatus').textContent=terms.length+'/'+terms.length;return}if(!remaining.includes(idx))idx=remaining[0];$('flash').textContent=terms[idx][flipped?1-mode:mode];$('deckstatus').textContent=`${mastery[mode].length} / ${terms.length} mastered · click card to flip`;}function nextCard(){let r=terms.map((_,i)=>i).filter(i=>!mastery[mode].includes(i));idx=r.find(i=>i>idx)??r[0]??0;flipped=false;flash()}$('glopen').onclick=()=>{$('glpanel').hidden=false;$('glsearch').focus()};$('glclose').onclick=()=>{$('glpanel').hidden=true;$('glopen').focus()};$('glsearch').oninput=glossary;$('flash').onclick=()=>{flipped=!flipped;flash()};$('flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('flash').click()}};$('flipmode').onclick=()=>{mode=1-mode;$('flipmode').textContent=mode?'Definition → term':'Term → definition';flipped=false;flash()};$('again').onclick=nextCard;$('master').onclick=()=>{if(!mastery[mode].includes(idx))mastery[mode].push(idx);save();nextCard()};$('resetdeck').onclick=()=>{mastery[mode]=[];save();flash()};glossary();flash();renderNav();
-</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script></body></html>
+</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script>
+  <script>
+  /* ── 508 Accessibility: keyboard navigation for hotspot activities ── */
+  (function () {
+    function initA11yHotspots() {
+      document.querySelectorAll('.hotspot-demo').forEach(function (demo) {
+        var buttons = Array.from(demo.querySelectorAll('.hotspot-btn'));
+        var panel   = demo.querySelector('.hotspot-panel');
+
+        /* aria-live region so screen readers hear the hotspot content */
+        var live = demo.querySelector('[data-a11y-live]');
+        if (!live) {
+          live = document.createElement('div');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-a11y-live', '1');
+          live.className = 'sr-only';
+          demo.appendChild(live);
+        }
+
+        buttons.forEach(function (btn, idx) {
+          /* Arrow-key, Home, End navigation within the hotspot group */
+          btn.addEventListener('keydown', function (e) {
+            var target;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              target = buttons[(idx + 1) % buttons.length];
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              target = buttons[(idx - 1 + buttons.length) % buttons.length];
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              target = buttons[0];
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              target = buttons[buttons.length - 1];
+            }
+            if (target) target.focus();
+          });
+
+          /* On activation, push content to aria-live region */
+          btn.addEventListener('click', function () {
+            var title = btn.dataset.title || '';
+            var text  = btn.dataset.text  || '';
+            live.textContent = title + '. ' + text;
+            if (panel) panel.setAttribute('aria-label', title + ': ' + text);
+          });
+        });
+
+        /* When focus enters the hotspot container, route to first unvisited button */
+        var container = demo.querySelector('.hotspot-lung');
+        if (container && buttons.length > 0) {
+          container.addEventListener('focus', function () {
+            var first = buttons.find(function (b) {
+              return !b.classList.contains('visited');
+            }) || buttons[0];
+            first.focus();
+          }, true);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initA11yHotspots);
+    } else {
+      initA11yHotspots();
+    }
+  })();
+  </script>
+
+</body></html>

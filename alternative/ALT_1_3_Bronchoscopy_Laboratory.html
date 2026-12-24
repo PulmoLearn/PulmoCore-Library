@@ -103,4 +103,74 @@ const parts=[["A","Control section","Houses the controls and ports; inspect for 
 let ett=8,scope=5.8;function size(){choices('ettbtn',[6.5,7,7.5,8,8.5],ett,v=>{ett=v;size()});choices('scopebtn',[3.8,5.4,5.8],scope,v=>{scope=v;size()});let p=100*(scope/ett)**2,a=Math.PI*(ett/2)**2; $('scoperad').setAttribute('r',72*scope/ett);$('occupied').style.width=p+'%';$('sizedata').innerHTML='<div class="grid2"><div><span class="small-label">Area occupied</span><h3>'+p.toFixed(1)+'%</h3></div><div><span class="small-label">Area remaining</span><h3>'+(100-p).toFixed(1)+'%</h3></div><div><span class="small-label">Original area</span><b>'+a.toFixed(1)+' mm²</b></div><div><span class="small-label">Remaining area</span><b>'+(a*(1-p/100)).toFixed(1)+' mm²</b></div></div>';$('sizemsg').textContent='Diameter gap: '+(ett-scope).toFixed(1)+' mm. '+(ett-scope<2?'Below the common 2 mm clearance recommendation; discuss alternative equipment and ventilation plan.':'Meets the common clearance recommendation, but ventilation still requires monitoring.') }size();
 const scenarios=[["Stage 1 · Scope inserted. SpO₂ falls 97% → 86%, peak pressure rises 24 → 42 cmH₂O, exhaled VT falls 450 → 260 mL. What is the immediate concern?", [["Compromised ventilation and oxygenation", "The combination indicates acute deterioration requiring a prompt response."], ["Improved alveolar ventilation", "Exhaled volume has fallen."], ["Stable respiratory status", "The monitor changes are substantial."], ["Isolated monitor artifact", "Correlated pressure and volume changes argue against assuming artifact."]]], ["Stage 2 · The ETT is 7.0 mm and scope OD is 5.8 mm. What likely contributes?", [["Scope occupies much of the ETT lumen", "The diameter gap is 1.2 mm; airflow resistance may rise substantially."], ["Scope increases available ETT area", "The scope takes up lumen space."], ["Scope reduces airway resistance", "The remaining gas passage is narrower."], ["Scope prevents expiratory gas trapping", "Restricted exhalation may promote gas trapping."]]], ["Stage 3 · What is the appropriate immediate team response?", [["Alert operator, coordinate withdrawal/pause and support ventilation", "Remove the contributing obstruction with the team and reassess oxygenation and ventilation."], ["Continue sampling while observing the trend", "Continuing risks further deterioration."], ["Silence pressure alarm and maintain procedure", "An alarm does not cause the underlying compromise."], ["Increase suction duration and continue sampling", "Prolonged suction can further impair oxygenation."]]], ["Stage 4 · After withdrawal, SpO₂ is 96%, peak pressure 25 and exhaled VT 440 mL. What next?", [["Reassess stability and discuss a safer approach before restarting", "Improvement does not guarantee the same scope can be safely reinserted."], ["Reinsert the same scope immediately", "The previous configuration caused deterioration."], ["Remove monitoring because values recovered", "Monitoring is still needed."], ["Resume sampling without discussing the event", "The team should review the cause and plan."]]]], reprocess=[["Checkpoint 1 · A used scope arrives with dried visible secretions. What action?", [["Follow delayed-cleaning IFU and remove soil before processing", "Dried contamination needs device-specific corrective cleaning."], ["Begin HLD immediately", "Organic material can interfere with HLD."], ["Store until the next shift", "Further delay may worsen contamination."], ["Rinse externally and release", "Internal channels may still contain soil."]]], ["Checkpoint 2 · Leak testing shows a persistent leak. What action?", [["Stop, quarantine and arrange repair per IFU", "A damaged scope must not enter routine processing or patient use."], ["Immerse in detergent and continue", "Fluid ingress can damage a leaking scope."], ["Repeat HLD with longer contact time", "Longer exposure does not repair a leak."], ["Dry and return to service", "Drying does not correct a housing breach."]]], ["Checkpoint 3 · A replacement scope is cleaned, but reusable disinfectant concentration is below MEC. What action?", [["Replace solution per IFU and verify before a validated cycle", "A failed concentration check invalidates use of that solution."], ["Increase exposure time with the same solution", "Do not substitute time for a failed concentration requirement."], ["Add water and continue processing", "Dilution worsens concentration."], ["Use the prior day’s passing result", "Current verification determines readiness."]]], ["Checkpoint 4 · After HLD, moisture remains in the channel. What action?", [["Complete validated drying and document before storage", "Residual moisture increases contamination risk."], ["Seal the wet scope in a transport container", "Trapped moisture is undesirable for storage."], ["Return the scope to the procedure room", "The processing workflow is incomplete."], ["Cover the ports and store wet", "This does not satisfy drying requirements."]]]];
 function progressive(root,key,steps){let n=state[key]||0;const el=$(root);el.replaceChildren();steps.slice(0,Math.min(n+1,steps.length)).forEach(([prompt,opts],i)=>{const block=document.createElement('div');block.className='step-case'+(i<n?' case-done':'');const h=document.createElement('h4');h.textContent=prompt;block.append(h);const options=document.createElement('div');options.className='options';const f=document.createElement('div');f.className='feedback';f.setAttribute('role','status');f.hidden=i>=n; if(i<n){f.classList.add('ok');f.textContent=opts[0][1]}shuffle(opts.map((o,j)=>[o,j])).forEach(([[label,why],j])=>{const b=document.createElement('button');b.type='button';b.className='option';b.textContent=label;b.disabled=i<n;if(i<n&&j===0)b.classList.add('correct');b.onclick=()=>{if(j===0){state[key]=i+1;save();progressive(root,key,steps);refresh();const next=el.querySelectorAll('.step-case')[i+1];if(next){next.querySelector('h4').tabIndex=-1;next.querySelector('h4').focus({preventScroll:true});next.scrollIntoView({block:'center'})}}else{options.querySelectorAll('button').forEach(x=>x.classList.remove('incorrect'));b.classList.add('incorrect');f.hidden=false;f.className='feedback bad';f.textContent=why}};options.append(b)});block.append(options,f);el.append(block)});if(n>=steps.length){const p=document.createElement('p');p.className='pearl';p.textContent='Simulation complete ✓';el.append(p)}}progressive('scenario','scenarioDone',scenarios);progressive('reprocess','reprocessDone',reprocess);
-show(Math.min(6,state.complete.length));</script><div class="lightbox-backdrop" id="lightbox" aria-hidden="true" role="dialog" aria-label="Expanded figure view"><div class="lightbox-panel"><button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close expanded figure">×</button><div class="lightbox-content" id="lightboxContent"></div><div class="lightbox-caption" id="lightboxCaption"></div></div></div><script>(function(){const lb=document.getElementById('lightbox'),content=document.getElementById('lightboxContent'),caption=document.getElementById('lightboxCaption'),closeBtn=document.getElementById('lightboxClose');function openLightbox(node,text){content.innerHTML='';caption.textContent=text||'';const clone=node.cloneNode(true);if(clone.removeAttribute){clone.removeAttribute('width');clone.removeAttribute('height');clone.removeAttribute('tabindex');clone.removeAttribute('role');}content.appendChild(clone);lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}function closeLightbox(){lb.classList.remove('open');lb.setAttribute('aria-hidden','true');content.innerHTML='';caption.textContent='';document.body.style.overflow='';}document.querySelectorAll('.zoomable-media').forEach(el=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');const cap=el.closest('figure')?.querySelector('figcaption,.caption');const capText=cap?cap.textContent.trim():'';const label=el.tagName.toLowerCase()==='img'?(el.getAttribute('alt')||'Expand image'):'Expand figure';el.setAttribute('aria-label',label);const handler=()=>openLightbox(el,capText);el.addEventListener('click',handler);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();handler();}});});closeBtn.addEventListener('click',closeLightbox);lb.addEventListener('click',e=>{if(e.target===lb)closeLightbox();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('open'))closeLightbox();});})();</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script></body></html>
+show(Math.min(6,state.complete.length));</script><div class="lightbox-backdrop" id="lightbox" aria-hidden="true" role="dialog" aria-label="Expanded figure view"><div class="lightbox-panel"><button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close expanded figure">×</button><div class="lightbox-content" id="lightboxContent"></div><div class="lightbox-caption" id="lightboxCaption"></div></div></div><script>(function(){const lb=document.getElementById('lightbox'),content=document.getElementById('lightboxContent'),caption=document.getElementById('lightboxCaption'),closeBtn=document.getElementById('lightboxClose');function openLightbox(node,text){content.innerHTML='';caption.textContent=text||'';const clone=node.cloneNode(true);if(clone.removeAttribute){clone.removeAttribute('width');clone.removeAttribute('height');clone.removeAttribute('tabindex');clone.removeAttribute('role');}content.appendChild(clone);lb.classList.add('open');lb.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}function closeLightbox(){lb.classList.remove('open');lb.setAttribute('aria-hidden','true');content.innerHTML='';caption.textContent='';document.body.style.overflow='';}document.querySelectorAll('.zoomable-media').forEach(el=>{el.setAttribute('tabindex','0');el.setAttribute('role','button');const cap=el.closest('figure')?.querySelector('figcaption,.caption');const capText=cap?cap.textContent.trim():'';const label=el.tagName.toLowerCase()==='img'?(el.getAttribute('alt')||'Expand image'):'Expand figure';el.setAttribute('aria-label',label);const handler=()=>openLightbox(el,capText);el.addEventListener('click',handler);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();handler();}});});closeBtn.addEventListener('click',closeLightbox);lb.addEventListener('click',e=>{if(e.target===lb)closeLightbox();});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('open'))closeLightbox();});})();</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script>
+  <script>
+  /* ── 508 Accessibility: keyboard navigation for hotspot activities ── */
+  (function () {
+    function initA11yHotspots() {
+      document.querySelectorAll('.hotspot-demo').forEach(function (demo) {
+        var buttons = Array.from(demo.querySelectorAll('.hotspot-btn'));
+        var panel   = demo.querySelector('.hotspot-panel');
+
+        /* aria-live region so screen readers hear the hotspot content */
+        var live = demo.querySelector('[data-a11y-live]');
+        if (!live) {
+          live = document.createElement('div');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-a11y-live', '1');
+          live.className = 'sr-only';
+          demo.appendChild(live);
+        }
+
+        buttons.forEach(function (btn, idx) {
+          /* Arrow-key, Home, End navigation within the hotspot group */
+          btn.addEventListener('keydown', function (e) {
+            var target;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              target = buttons[(idx + 1) % buttons.length];
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              target = buttons[(idx - 1 + buttons.length) % buttons.length];
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              target = buttons[0];
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              target = buttons[buttons.length - 1];
+            }
+            if (target) target.focus();
+          });
+
+          /* On activation, push content to aria-live region */
+          btn.addEventListener('click', function () {
+            var title = btn.dataset.title || '';
+            var text  = btn.dataset.text  || '';
+            live.textContent = title + '. ' + text;
+            if (panel) panel.setAttribute('aria-label', title + ': ' + text);
+          });
+        });
+
+        /* When focus enters the hotspot container, route to first unvisited button */
+        var container = demo.querySelector('.hotspot-lung');
+        if (container && buttons.length > 0) {
+          container.addEventListener('focus', function () {
+            var first = buttons.find(function (b) {
+              return !b.classList.contains('visited');
+            }) || buttons[0];
+            first.focus();
+          }, true);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initA11yHotspots);
+    } else {
+      initA11yHotspots();
+    }
+  })();
+  </script>
+
+</body></html>

@@ -62,4 +62,74 @@ function updateTemperature(){const v=Number($('patient-temp').value),d=v-37;$('t
 
 const microSteps=[['A neonate needs pH and PCO₂ assessment. Which collection site is appropriate?',['Medial or lateral plantar heel','Central heel','Posterior heel'],'Use an age-appropriate lancet and approved plantar site.'],['Blood is flowing freely. How do you prepare the tube?',['Fill without air, seal and mix','Fill partially, then add saline','Squeeze firmly and leave uncapped'],'Avoid air, dilution and tissue fluid contamination.'],['The tube is filled and mixed. What should you verify?',['Minimum volume and approved inlet mode','Room pressure and central lab schedule','Previous arterial PO₂ and oxygen order'],'Verify volume, source and compatible analyzer configuration.'],['The inlet flags a clot. What is the next action?',['Reject sample; inspect inlet per procedure','Force sample through the inlet','Add heparin and repeat aspiration'],'Arrange a valid repeat and verify instrument readiness if affected.']];
 function renderMicro(){const p=$('microPrompt'),b=$('microOptions'),f=$('microFeedback');b.replaceChildren();if(state.micro>=microSteps.length){p.textContent='Microsample workflow complete.';return;}const [prompt,opts,why]=microSteps[state.micro];p.textContent=(state.micro+1)+' of '+microSteps.length+' · '+prompt;shuffle(opts.map((t,i)=>[t,i])).forEach(([t,i])=>{let btn=document.createElement('button');btn.textContent=t;btn.onclick=()=>{if(i===0){f.textContent='Correct. '+why;state.micro++;save();refresh();renderMicro()}else{f.textContent='Reconsider. '+why}};b.append(btn)})}renderMicro();
-</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script></body></html>
+</script><script id="rte-revision-script">document.addEventListener('click',function(e){const b=e.target.closest('button[data-rte-answer]');if(!b)return;const q=b.closest('.rte-check');q.querySelectorAll('button[data-rte-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=q.querySelector('.rte-feedback');const correct=b.dataset.rteCorrect==='1';f.dataset.state=correct?'correct':'retry';f.textContent=(correct?'Correct. ':'Consider again. ')+b.dataset.rteAnswer;});</script>
+  <script>
+  /* ── 508 Accessibility: keyboard navigation for hotspot activities ── */
+  (function () {
+    function initA11yHotspots() {
+      document.querySelectorAll('.hotspot-demo').forEach(function (demo) {
+        var buttons = Array.from(demo.querySelectorAll('.hotspot-btn'));
+        var panel   = demo.querySelector('.hotspot-panel');
+
+        /* aria-live region so screen readers hear the hotspot content */
+        var live = demo.querySelector('[data-a11y-live]');
+        if (!live) {
+          live = document.createElement('div');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-a11y-live', '1');
+          live.className = 'sr-only';
+          demo.appendChild(live);
+        }
+
+        buttons.forEach(function (btn, idx) {
+          /* Arrow-key, Home, End navigation within the hotspot group */
+          btn.addEventListener('keydown', function (e) {
+            var target;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              target = buttons[(idx + 1) % buttons.length];
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              target = buttons[(idx - 1 + buttons.length) % buttons.length];
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              target = buttons[0];
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              target = buttons[buttons.length - 1];
+            }
+            if (target) target.focus();
+          });
+
+          /* On activation, push content to aria-live region */
+          btn.addEventListener('click', function () {
+            var title = btn.dataset.title || '';
+            var text  = btn.dataset.text  || '';
+            live.textContent = title + '. ' + text;
+            if (panel) panel.setAttribute('aria-label', title + ': ' + text);
+          });
+        });
+
+        /* When focus enters the hotspot container, route to first unvisited button */
+        var container = demo.querySelector('.hotspot-lung');
+        if (container && buttons.length > 0) {
+          container.addEventListener('focus', function () {
+            var first = buttons.find(function (b) {
+              return !b.classList.contains('visited');
+            }) || buttons[0];
+            first.focus();
+          }, true);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initA11yHotspots);
+    } else {
+      initA11yHotspots();
+    }
+  })();
+  </script>
+
+</body></html>
