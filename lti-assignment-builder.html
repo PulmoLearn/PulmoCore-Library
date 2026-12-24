@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- LTI builder revision: ALT explicit competency URL routing -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PulmoLearn | Canvas Assignment Builder</title>
@@ -1492,6 +1493,11 @@
 
     function competencyGuideUrl(course, lesson) {
 
+      // Catalog metadata is authoritative for all courses. Never derive a
+      // filename when the catalog already supplies the exact guide URL.
+      const explicitGuide = String(lesson?.competencyGuideUrl || "").trim();
+      if (explicitGuide) return explicitGuide;
+
       const folder =
         courseFolderForGuide(
           course,
@@ -1500,8 +1506,11 @@
 
 
       // Alternative Sites uses the /alternative/competencies/ folder and dotted ALT guide numbers.
-      if (course?.key === "alternative-sites" || folder === "alternative") {
-        if (lesson?.competencyGuideUrl) return lesson.competencyGuideUrl;
+      const altCourseKeys = new Set(["alternative-sites", "alternative_sites", "alternative"]);
+      if ([course?.key, course?.folder, course?.slug, folder].some(value =>
+            altCourseKeys.has(String(value || "").toLowerCase())) ||
+          /^alt_[1-3]_[1-4]$/i.test(String(lesson?.id || "")) ||
+          /\/alternative\/ALT_[1-3]_[1-4]_/.test(lessonUrlValue(lesson))) {
         const number = String(lesson?.number || "").replace(".", "_");
         const canonical = /^[1-3]_[1-4]$/.test(number)
           ? number : lessonNumberForGuide(lesson);
@@ -2755,9 +2764,11 @@
 
           if (!response.ok) {
 
-            throw new Error(
-              `Could not load competency guide (${response.status}).`
+            const error = new Error(
+              `Could not load competency guide (HTTP ${response.status}).`
             );
+            error.guideHttpStatus = response.status;
+            throw error;
 
           }
 
@@ -2822,7 +2833,9 @@
 
 
           guideStatus.textContent =
-            `Guide not found yet. Upload it to: ${guideUrl}`;
+            error.guideHttpStatus === 404
+              ? `Guide not found at: ${guideUrl}`
+              : `Could not copy guide from ${guideUrl}. ${error.message || "Check the connection and clipboard permissions."}`;
 
         }
 
